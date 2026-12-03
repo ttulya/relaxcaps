@@ -1,0 +1,42 @@
+name: RelaxCaps quality
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: python -m pip install -r requirements-lab8.txt
+      - run: mkdir -p test-results
+      - name: JavaScript syntax and integration tests
+        run: |
+          npm run check
+          node --test --test-reporter=junit --test-reporter-destination=test-results/node-tests.xml tests/unit/*.test.js tests/integration/*.test.js
+      - name: Python API and security tests
+        env:
+          LAB8_OUTPUT: test-results
+        run: python -m pytest tests/python -v --junitxml=test-results/pytest.xml
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Python static security analysis
+        run: python -m bandit -r infrastructure/send-mail.py scripts/lab8-load.py tests/load -ll -f json -o test-results/bandit.json
+      - name: Short load smoke (full 9-minute run is recorded separately)
+        run: python scripts/lab8-load.py --quick --output test-results/load
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: quality-results
+          path: test-results/

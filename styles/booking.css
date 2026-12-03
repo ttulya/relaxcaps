@@ -1,0 +1,111 @@
+label{font-size:0.9em;color:#444}
+
+ul{margin:10px 0 6px;padding-left:20px;text-align:left;font-size:0.9em}
+
+
+.price-box{
+  background:#f5f8ff;
+  border-radius:10px;
+  padding:15px 18px;
+  border:1px solid #dde5ff;
+  margin-bottom:15px;
+  font-size:0.95em;
+}
+.price-title{
+  font-weight:600;
+  color:#0072ff;
+  margin-bottom:6px;
+}
+
+
+.tariff-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:10px;
+}
+.tariff-card{
+  position:relative;
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:0.9em;
+  color:#fff;
+  overflow:hidden;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+  cursor:pointer;
+  transition:.2s;
+}
+.tariff-card:hover{
+  transform:translateY(-2px) scale(1.01);
+  box-shadow:0 6px 14px rgba(0,0,0,0.12);
+}
+.tariff-name{
+  font-weight:600;
+  margin-bottom:4px;
+  font-size:0.95em;
+}
+.tariff-time{
+  font-size:0.85em;
+  opacity:0.95;
+  margin-bottom:6px;
+}
+.tariff-price{
+  font-size:0.95em;
+  margin-bottom:2px;
+}
+.tariff-price span{
+  font-weight:600;
+}
+.tariff-kzt{
+  font-size:0.85em;
+  opacity:0.95;
+  margin-bottom:4px;
+}
+
+
+.tariff-icon{
+  font-size:1.3em;
+  margin-bottom:4px;
+}
+.tariff-desc{
+  font-size:0.8em;
+  opacity:0.95;
+}
+
+
+.tariff-basic{
+  background:linear-gradient(135deg,#4fc3f7,#0288d1);
+}
+.tariff-standard{
+  background:linear-gradient(135deg,#ffb74d,#f57c00);
+}
+.tariff-comfort{
+  background:linear-gradient(135deg,#ba68c8,#8e24aa);
+}
+.tariff-night{
+  background:linear-gradient(135deg,#455a64,#1c313a);
+}
+
+
+.tariff-badge{
+  position:absolute;
+  top:8px;
+  right:-10px;
+  background:rgba(0,0,0,0.15);
+  padding:3px 14px;
+  font-size:0.75em;
+  font-weight:600;
+  transform:skewX(-12deg);
+  text-transform:uppercase;
+}
+.tariff-badge span{
+  display:inline-block;
+  transform:skewX(12deg);
+}
+
+
+.rate-note{
+  font-size:0.8em;
+  color:#666;
+  margin-top:2px;
+}

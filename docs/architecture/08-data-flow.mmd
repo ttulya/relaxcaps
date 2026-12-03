@@ -1,0 +1,7 @@
+flowchart LR
+ INPUT[BookingInput / PaymentInput] --> HTTP[Auth + HTTP DTO]
+ HTTP --> SERVICE[Business service]
+ SERVICE <--> STORE[IRepository]
+ SERVICE --> RESULT[Booking / Payment / Error DTO]
+ RESULT --> UI[Presentation]
+ SERVICE --> LOG[Sanitized event]

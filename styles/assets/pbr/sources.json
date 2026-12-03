@@ -1,0 +1,51 @@
+[
+  {
+    "md5": "8032b768029adffbbfb223dd890102de",
+    "file": "plywood-Diffuse.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/plywood",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg"
+  },
+  {
+    "md5": "0203f642273e4a3697daf7a6034a4ae5",
+    "file": "plywood-nor_gl.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/plywood",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg"
+  },
+  {
+    "md5": "d46c674551da8c15b2a82000e22fc60b",
+    "file": "plywood-Rough.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/plywood",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_rough_1k.jpg"
+  },
+  {
+    "md5": "c82406b5ac4086b14db6b3ad9c84946f",
+    "file": "fabric_pattern_07-col_1.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/fabric_pattern_07",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_07/fabric_pattern_07_col_1_1k.jpg"
+  },
+  {
+    "md5": "cdbbc2ebe5d75f6edd66ba090f3be49f",
+    "file": "fabric_pattern_07-nor_gl.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/fabric_pattern_07",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_07/fabric_pattern_07_nor_gl_1k.jpg"
+  },
+  {
+    "md5": "28f47eb9de3e4ebe1dc519f601335fc4",
+    "file": "fabric_pattern_07-Rough.jpg",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/fabric_pattern_07",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_pattern_07/fabric_pattern_07_rough_1k.jpg"
+  },
+  {
+    "md5": "d5d7eb9d26d341d6aa4d11c1a54fd97c",
+    "file": "studio-small-09.hdr",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/studio_small_09",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr"
+  }
+]

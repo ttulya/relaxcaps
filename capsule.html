@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Рассмотрите капсулу RelaxCaps в 3D: снаружи и изнутри. Кровать, зарядка, свет и место для вещей.">
+<title>RelaxCaps — Капсула в 3D</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/styles/editorial.css"><link rel="stylesheet" href="/styles/capsule-tour.css">
+<script src="/pages/i18n.js"></script><script src="/components/site-header.js"></script><script src="/components/site-navigation.js"></script>
+<script type="importmap">{"imports":{"three":"/styles/vendor/three/three.module.js","three/addons/":"/styles/vendor/three/addons/"}}</script>
+</head>
+<body class="tour-page"><site-header></site-header><site-navigation></site-navigation>
+<main class="tour-main">
+  <div class="tour-heading"><div><p class="eyebrow" data-kk="КІШКЕНЕ ДЕМАЛЫСҚА ШАҚЫРАМЫЗ">ПРИГЛАШАЕМ НА МАЛЕНЬКУЮ ПАУЗУ</p><h1><span data-kk="Өз кеңістігіңізді">Загляните в своё</span><br><em data-kk="қарап шығыңыз.">личное пространство.</em></h1></div><p data-kk="Капсуланы айналдырыңыз, ішіне кіріп, әр бөлшегін қараңыз. Демалыс осыдан басталады.">Поверните капсулу, зайдите внутрь и рассмотрите детали. Ваш отдых начинается здесь.</p></div>
+  <div class="tour-layout">
+    <section class="tour-stage" id="tourStage" aria-label="Интерактивная 3D-модель капсулы">
+      <div class="tour-canvas" id="tourCanvas" role="img" aria-label="3D-капсула: потяните, чтобы повернуть; колёсико — приблизить" tabindex="0"></div>
+      <div class="tour-stage-top"><span class="tour-live"><i></i><span>RELAXCAPS / 3D</span></span><span class="tour-view-label" id="viewLabel" aria-live="polite">Вид снаружи</span></div>
+      <div class="tour-toolbar"><button class="tour-icon-button" id="resetView" type="button" aria-label="Сбросить ракурс" title="Сбросить ракурс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="tour-icon-button" id="autoRotate" type="button" aria-label="Автовращение" title="Автовращение" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 7 5-7 5z"/></svg></button><button class="tour-icon-button" id="fullscreen" type="button" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></div>
+      <div class="tour-hotspots" id="hotspots"></div>
+      <div class="tour-loading" id="tourLoading" role="status"><span class="tour-spinner"></span><strong data-kk="Кеңістігіңізді дайындап жатырмыз">Готовим ваше пространство</strong><span data-kk="3D-капсула жүктелуде…">Загружаем 3D-капсулу…</span></div>
+      <div class="tour-fallback" id="tourFallback" hidden><img src="/styles/assets/capsule-interior.png" alt="Интерьер капсулы RelaxCaps"><div><strong data-kk="Капсула сізді күтуде">Капсула ждёт вас</strong><p data-kk="Бұл браузерде 3D іске қосылмады. WebGL қолдауы бар браузерде ашып көріңіз.">В этом браузере не удалось запустить 3D. Попробуйте открыть страницу в браузере с поддержкой WebGL.</p><button class="btn btn-secondary" id="retryTour" type="button" data-kk="Қайта жүктеу">Загрузить ещё раз</button></div></div>
+      <div class="tour-stage-bottom"><p id="gestureHint"><span class="gesture-mark" aria-hidden="true">↔</span><span data-kk="Айналдыру үшін сүйреңіз · жақындату үшін масштабтаңыз">Потяните, чтобы повернуть · прокрутите, чтобы приблизить</span></p><button class="tour-back tour-quick-enter" id="quickEnter" type="button" disabled><span data-kk="Ішіне кіру">Войти внутрь</span><span aria-hidden="true">↗</span></button><button class="tour-back" id="outsideButton" type="button" hidden><span aria-hidden="true">↗</span><span data-kk="Сыртына шығу">Выйти наружу</span></button></div>
+    </section>
+    <aside class="tour-panel">
+      <div class="tour-panel-top"><span class="tour-number">01 / PRIVATE CAPSULE</span><h2><span data-kk="Сіздің жеке">Ваш маленький</span><br><span data-kk="тыныштық әлеміңіз.">мир тишины.</span></h2><p class="tour-panel-lead" data-kk="Жайғасуға, телефонды қуаттауға және өзіңізбен оңаша қалуға арналған орын.">Место, чтобы устроиться поудобнее, зарядить телефон и побыть наедине с собой.</p></div>
+      <div class="tour-mode-tabs" role="group" aria-label="Режим просмотра"><button id="exteriorTab" type="button" aria-pressed="true"><span class="step-dot">1</span><span data-kk="Сыртынан">Снаружи</span></button><button id="interiorTab" type="button" aria-pressed="false"><span class="step-dot">2</span><span data-kk="Ішінен">Внутри</span></button></div>
+      <div class="tour-features" id="featureList" role="group" aria-label="Детали капсулы"></div>
+      <div class="tour-detail" id="featureDetail" aria-live="polite"><span class="tour-detail-index" id="featureIndex">ВАШ ЛИЧНЫЙ УГОЛОК</span><h3 id="featureTitle">Начните снаружи.</h3><p id="featureDescription">Осмотрите капсулу со всех сторон. Когда будете готовы — откройте дверь и загляните внутрь.</p></div>
+      <div class="tour-light" id="lightControls" hidden><span data-kk="Жарық">Освещение</span><button id="lightToggle" type="button" aria-pressed="true"><i aria-hidden="true"></i><span id="lightLabel">Тёплый свет</span></button></div>
+      <div class="tour-panel-actions"><button class="btn btn-lime tour-enter" id="enterButton" type="button" disabled><span id="enterLabel">Выбрать капсулу и войти</span><span aria-hidden="true">↗</span></button><a class="tour-book" id="tourBooking" href="/booking.html"><span data-kk="Демалысты брондау">Забронировать отдых</span><span aria-hidden="true">→</span></a><p class="tour-note" data-kk="Интерактивті көрнекі үлгі. Нақты капсуланы брондау кезінде жүйе тағайындайды.">Интерактивная визуализация. Конкретную капсулу система назначит при бронировании.</p></div>
+    </aside>
+  </div>
+  <div class="tour-after"><span>REST. RESET. RESTART.</span><p data-kk="Алдымен — қараңыз. Содан кейін — демалыңыз.">Сначала — заглянуть. Потом — выдохнуть.</p><a href="/booking.html" id="tourBookingBottom" data-kk="Уақытты таңдау →">Выбрать время →</a></div>
+</main><site-footer></site-footer>
+<script type="module" src="/pages/capsule-tour.mjs"></script>
+</body></html>

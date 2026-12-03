@@ -1,0 +1,37 @@
+classDiagram
+ class Booking {
+  id
+  userId
+  capsuleId
+  date
+  time
+  duration
+  status
+  paymentStatus
+  amount
+  start()
+  end()
+  overlaps()
+ }
+ class Payment {
+  id
+  bookingId
+  amount
+  method
+  status
+  idempotencyKey
+  reference
+ }
+ class Capsule {
+  id
+  title
+ }
+ class Tariff {
+  id
+  title
+  hours
+  usdCents
+ }
+ Capsule "1" --> "0..*" Booking
+ Booking "1" --> "0..*" Payment
+ Booking ..> Tariff : price from packages

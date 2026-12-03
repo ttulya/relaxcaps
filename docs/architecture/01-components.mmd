@@ -1,0 +1,5 @@
+flowchart LR
+ UI[Presentation: pages / components] --> API[app.js: HTTP API]
+ API --> B[Business services]
+ B -. depends on .-> C[IRepository / IPaymentGateway / IEventLogger / IClock / IOperationLock]
+ I[Infrastructure adapters] -. implements .-> C

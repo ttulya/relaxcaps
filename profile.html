@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RelaxCaps — Личный кабинет</title>
+
+<link rel="stylesheet" href="/styles/profile.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles/editorial.css">
+<script src="/pages/i18n.js"></script>
+<script src="/api.js"></script>
+<script src="/validation.js"></script>
+<script src="/data-utils.js"></script>
+<script src="/components/site-header.js"></script>
+<script src="/components/site-navigation.js"></script>
+<script src="/components/notification-center.js"></script>
+<script src="/components/confirm-dialog.js"></script>
+<script src="/components/status-badge.js"></script>
+<script src="/components/filter-bar.js"></script>
+<script src="/components/booking-form.js"></script>
+<script src="/components/payment-dialog.js"></script>
+<script src="/components/booking-actions.js"></script>
+<script src="/components/recovery-code-display.js"></script>
+</head>
+<body class="profile-page">
+
+<!-- Меню закрыто по умолчанию -->
+<site-header></site-header>
+<site-navigation></site-navigation>
+<notification-center></notification-center>
+<confirm-dialog></confirm-dialog>
+
+<main class="account-layout">
+  <aside class="account-intro">
+    <span class="eyebrow">ПАУЗА, КОТОРАЯ ВАМ НУЖНА</span>
+    <h1><span data-kk="Сапарды">Путешествие</span><br><span data-kk="өзіңізден бастаңыз.">начинается с вас.</span></h1>
+    <p>Сохраните силы для самого интересного. Бронируйте отдых и управляйте поездками в одном месте.</p>
+    <img src="/styles/assets/capsule-interior.png" alt="Интерьер капсулы отдыха" width="640" height="480">
+    <div class="intro-benefits"><span>Личное пространство</span><span>Бронь за пару минут</span><span>Доступ в любое время</span></div>
+  </aside>
+<section class="account-card">
+  <div class="eyebrow">ВАШ RELAXCAPS</div><h2>Личный кабинет</h2>
+
+  <div id="authBlock">
+    <div class="auth-tabs">
+      <button type="button" id="loginTab" onclick="setMode('login')">Вход</button>
+      <button type="button" id="registerTab" onclick="setMode('register')">Регистрация</button>
+    </div>
+    <h3 id="authTitle">Вход в аккаунт</h3>
+    <p id="authHint">Введите логин и пароль.</p>
+    <form id="authForm">
+      <div id="registrationFields" hidden>
+        <label for="firstName">Имя</label>
+        <input id="firstName" placeholder="Имя" maxlength="100" autocomplete="given-name">
+        <label for="lastName">Фамилия</label>
+        <input id="lastName" placeholder="Фамилия" maxlength="100" autocomplete="family-name">
+        <label for="phone">Номер телефона</label>
+        <input id="phone" type="tel" inputmode="numeric" maxlength="15" pattern="[0-9]{10,15}" placeholder="77001234567" autocomplete="tel">
+        <small>От 10 до 15 цифр, без + и пробелов.</small>
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email">
+        <small>На эту почту придёт код, если вы забудете пароль.</small>
+      </div>
+      <label for="authLogin">Логин</label>
+      <input id="authLogin" placeholder="Логин" required autocomplete="username" maxlength="100">
+      <label for="authPass">Пароль</label>
+      <input id="authPass" type="password" placeholder="Пароль" required autocomplete="current-password" maxlength="128">
+      <small id="passwordHint" hidden>Не менее 8 символов, минимум одна буква и одна цифра.</small>
+      <p id="authMessage" role="status" aria-live="polite"></p>
+      <button class="btn" id="authSubmit" type="submit">Войти</button>
+    </form>
+    <p id="switchHint"><a href="#" onclick="setMode('register');return false">Нет аккаунта? Зарегистрироваться</a></p>
+    <p id="forgotHint"><a href="/profile.html?mode=reset" id="forgotPassword">Забыли пароль?</a></p>
+    <div id="recoveryMethods" class="recovery-methods" hidden><button type="button" data-recovery-mode="reset" onclick="setMode('reset')" data-kk="Пошта арқылы">Через почту</button><button type="button" data-recovery-mode="backup" onclick="setMode('backup')" data-kk="Резервтік код">Резервный код</button><button type="button" data-recovery-mode="admin-code" onclick="setMode('admin-code')" data-kk="Әкімші коды">Код администратора</button></div><form id="emailRequestForm" class="recovery-form" hidden>
+      <label for="recoveryEmail">Электронная почта аккаунта</label>
+      <input id="recoveryEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+      <p class="muted">Отправим одноразовый код. Он действует 15 минут.</p>
+      <p id="emailRequestMessage" class="field-error" role="alert"></p>
+      <button class="btn full-width" id="sendRecoveryEmail" type="submit">Отправить код на почту</button>
+      <div class="recovery-links"><button class="text-button" type="button" id="alreadyHaveEmailCode">Уже есть код из письма</button><button class="text-button" type="button" onclick="setMode('login')">Вернуться ко входу</button></div>
+      <p><a class="text-link" href="/support.html?topic=recovery" data-kk="Код жоқ па? Әкімшіге жазыңыз">Нет кода? Напишите администратору</a></p><p class="recovery-alternative">Нет доступа к почте? <button class="text-button" type="button" onclick="setMode('backup')">Использовать резервный код</button></p>
+    </form>
+    <form id="emailResetForm" class="recovery-form" hidden>
+      <p id="emailSentNotice" class="success-note" role="status"></p>
+      <label for="emailResetAddress">Электронная почта</label>
+      <input id="emailResetAddress" type="email" autocomplete="email" maxlength="254" required>
+      <label for="emailResetCode">Код из письма</label>
+      <input id="emailResetCode" autocomplete="one-time-code" spellcheck="false" maxlength="80" placeholder="Вставьте код целиком" required>
+      <label for="emailResetPassword">Новый пароль</label>
+      <input id="emailResetPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <small>8–128 символов, минимум одна буква и одна цифра.</small>
+      <label for="emailResetConfirm">Повторите пароль</label>
+      <input id="emailResetConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <p id="emailResetMessage" class="field-error" role="alert"></p>
+      <button class="btn full-width" type="submit">Сохранить новый пароль</button>
+      <div class="recovery-links"><button class="text-button" type="button" id="resendRecoveryEmail">Отправить код ещё раз</button><button class="text-button" type="button" onclick="setMode('login')">Вернуться ко входу</button></div>
+      <p id="resendCountdown" class="muted" role="status"></p>
+    </form>
+    <form id="resetForm" class="recovery-form" novalidate hidden>
+      <label for="resetLogin">Логин аккаунта</label>
+      <input id="resetLogin" autocomplete="username" maxlength="100" required>
+      <label for="resetCode" id="resetCodeLabel">Код восстановления</label>
+      <input id="resetCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" required>
+      <p class="muted" id="resetCodeHint">Используйте сохранённый резервный код. Если его нет, обратитесь к администратору за временным кодом.</p><p><a href="/support.html?topic=recovery" class="text-link" data-kk="Әкімшіге жазу">Написать администратору</a></p>
+      <label for="resetPassword">Новый пароль</label>
+      <input id="resetPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <small>8–128 символов, минимум одна буква и одна цифра.</small>
+      <label for="resetPasswordConfirm">Повторите новый пароль</label>
+      <input id="resetPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <p id="resetMessage" class="field-error" role="alert"></p>
+      <div class="form-actions"><button class="btn btn-secondary" type="button" onclick="setMode('login')">Вернуться ко входу</button><button class="btn" type="submit">Сбросить пароль</button></div>
+    </form>
+  </div>
+
+  <div id="profileBlock" hidden>
+    <h3>Профиль</h3>
+    <div id="userInfo" class="info-box"></div>
+    <details class="account-security" id="emailSettings">
+      <summary>Почта для восстановления пароля</summary>
+      <p class="muted">Привяжите свой адрес, чтобы получать код восстановления на почту.</p>
+      <form id="emailSettingsForm" class="recovery-form">
+        <label for="profileEmail">Электронная почта</label><input id="profileEmail" type="email" autocomplete="email" maxlength="254" required>
+        <label for="emailCurrentPassword">Текущий пароль</label><input id="emailCurrentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+        <p id="emailSettingsMessage" role="status"></p><button class="btn" type="submit">Сохранить почту</button>
+      </form>
+    </details>
+    <details class="account-security">
+      <summary>Восстановление доступа</summary>
+      <p class="muted">Создайте резервный код заранее: с ним можно восстановить доступ, если вы забудете пароль. При создании нового кода предыдущий перестанет работать.</p>
+      <form id="recoveryCodeForm" class="recovery-form">
+        <label for="recoveryCurrentPassword">Ваш текущий пароль</label>
+        <input id="recoveryCurrentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+        <p id="ownRecoveryMessage" class="field-error" role="alert"></p>
+        <button class="btn" type="submit">Получить резервный код</button>
+      </form>
+    </details>
+
+    <a id="adminLink" class="btn" href="admin.html" hidden>Открыть админку</a>
+    <h3>Ваши бронирования</h3>
+    <filter-bar id="profileFilters" kind="booking"></filter-bar>
+    <p id="myBookingCount" class="result-count" role="status"></p>
+    <button class="btn btn-secondary" onclick="loadMyBookings()">Обновить список</button>
+    <div id="myBookings"></div>
+
+    <button class="btn" onclick="logout()">Выйти</button>
+  </div>
+</section>
+</main>
+
+<!-- Авто-закрытие бургер-меню -->
+
+<booking-form id="profileBookingEditor"></booking-form>
+<recovery-code-display id="profileRecoveryCode"></recovery-code-display>
+<payment-dialog id="profilePayment"></payment-dialog>
+<script src="/pages/profile.js"></script>
+<script src="/pages/recovery.js"></script>
+</body>
+</html>
+

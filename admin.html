@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RelaxCaps — Админ-панель</title>
+
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles/editorial.css">
+<script src="/pages/i18n.js"></script>
+<script src="/api.js"></script>
+<script src="/validation.js"></script>
+<script src="/data-utils.js"></script>
+<script src="/components/site-header.js"></script>
+<script src="/components/site-navigation.js"></script>
+<script src="/components/notification-center.js"></script>
+<script src="/components/confirm-dialog.js"></script>
+<script src="/components/status-badge.js"></script>
+<script src="/components/filter-bar.js"></script>
+<script src="/components/booking-form.js"></script>
+<script src="/components/payment-dialog.js"></script>
+<script src="/components/booking-actions.js"></script>
+<script src="/components/recovery-code-display.js"></script>
+</head>
+<body class="admin-page">
+<site-header></site-header>
+<site-navigation></site-navigation>
+<notification-center></notification-center>
+<confirm-dialog></confirm-dialog>
+<main class="admin-layout">
+<div class="admin-heading"><div><p class="eyebrow">RELAXCAPS / OPERATIONS</p><h1 data-kk="Әр демалыс бақылауда.">Каждая пауза под контролем.</h1><p class="info">Поиск, изменение данных и управление статусами бронирований.</p></div><div class="toolbar"><button class="btn btn-secondary" onclick="load()">Обновить список</button><button class="btn btn-secondary" onclick="adminLogout()">Выйти из аккаунта</button></div></div>
+<p class="admin-count"><span>Всего бронирований:</span> <b id="count">0</b></p>
+<div id="adminSummary" class="summary-grid" aria-label="Сводка бронирований"></div>
+<div class="admin-insights"><section><div class="insight-title"><span data-kk="БРОНДАУЛАРДЫҢ КҮЙІ">СОСТОЯНИЕ БРОНИРОВАНИЙ</span><span data-kk="Ағымдағы сүзгілер бойынша">По текущим фильтрам</span></div><div id="statusBreakdown" class="status-breakdown"></div></section><section><div class="insight-title"><span data-kk="КЕЗЕҢ КӨРСЕТКІШТЕРІ">ПОКАЗАТЕЛИ ПЕРИОДА</span></div><div id="periodMetrics" class="period-metrics"></div></section></div>
+<filter-bar id="adminFilters" kind="booking"></filter-bar>
+<div class="report-panel"><div><h2>Выгрузить отчёт</h2><p>Отчёт включает текущие фильтры и выбранный период.</p><p id="reportMessage" role="status"></p></div><div class="report-buttons"><button class="btn" type="button" data-export="csv">Скачать CSV (Excel)</button><button class="btn btn-secondary" type="button" data-export="html">Отчёт для печати / PDF</button></div></div>
+<details class="travel-document-panel account-security" id="travelDocuments"><summary><span>Документы для командировки</span><small data-kk="Қонақ пен сеансты таңдап, PDF жасаңыз">Выберите гостя и сеанс, сформируйте PDF</small></summary><div class="travel-document-content"><div class="document-intro"><h2>Справка для работодателя</h2><p data-kk="Анықтамаға брондау мен төлем деректері автоматты енгізіледі.">Данные бронирования и оплаты подставляются автоматически.</p><p class="muted" data-kk="Аяқталған сеанс үшін қызмет туралы анықтама, қалған жағдайда брондауды растау жасалады.">Для завершённого сеанса оформляется справка об оказанных услугах, для остальных — подтверждение бронирования.</p><p class="document-notice" data-kk="Оқу құжаты. Нақты шығындарды өтеу үшін бухгалтерия ресми бастапқы құжаттарды сұрауы мүмкін.">Учебный документ. Для возмещения реальных расходов бухгалтерия может запросить официальные первичные документы.</p></div><form id="travelDocumentForm"><div class="document-fields"><label for="documentGuest">Гость<select id="documentGuest" required><option value="">Выберите гостя</option></select></label><label for="documentBooking">Бронирование<select id="documentBooking" required disabled><option value="">Сначала выберите гостя</option></select></label><label for="documentEmployer">Организация работодателя<input id="documentEmployer" maxlength="180" placeholder="Необязательно"></label><label for="documentTrip">Основание командировки<input id="documentTrip" maxlength="180" placeholder="Например, приказ № 12 от 03.12.2026"></label></div><div id="documentPreview" class="document-preview" hidden></div><p id="documentMessage" class="field-error" role="alert"></p><button class="btn" id="documentSubmit" type="submit" disabled>Скачать справку PDF</button></form></div></details>
+<p id="resultCount" class="result-count" role="status"></p>
+<div id="noData" class="empty-state" hidden></div>
+<div id="tableWrap" class="table-wrap" tabindex="0" aria-label="Таблица бронирований, прокрутка по горизонтали" hidden>
+<table><caption class="visually-hidden">Бронирования и действия с ними</caption><thead><tr><th scope="col">ID</th><th scope="col">Имя</th><th scope="col">Телефон</th><th scope="col">Дата и время</th><th scope="col">Часы</th><th scope="col">Оплата</th><th scope="col">Статус</th><th scope="col">Действия</th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
+<a class="admin-support-link" href="/support.html"><span data-kk="Қонақтармен диалогтар">Диалоги с гостями</span><span data-kk="Қолдау чатын ашу →">Открыть чат поддержки →</span></a><details class="account-security"><summary>Журнал событий</summary><button class="btn btn-secondary" onclick="loadEvents()">Обновить журнал</button><div id="eventLog" class="event-log" role="log"></div></details>
+<details class="account-security">
+  <summary>Восстановление доступа пользователей</summary>
+  <p class="muted">Если пользователь потерял пароль и резервный код, подтвердите его личность и выдайте временный код. Он действует 30 минут.</p>
+  <form id="adminRecoveryForm" class="recovery-form">
+    <label for="customerRecoveryLogin">Логин пользователя</label>
+    <input id="customerRecoveryLogin" autocomplete="off" maxlength="100" required>
+    <label for="adminRecoveryPassword">Ваш пароль администратора</label>
+    <input id="adminRecoveryPassword" type="password" autocomplete="current-password" maxlength="128" required>
+    <label for="adminVerificationNote">Как подтверждена личность</label><input id="adminVerificationNote" maxlength="180" placeholder="Например: сверены данные бронирования" required><label class="support-identity-check"><input id="adminIdentityVerified" type="checkbox" required><span data-kk="Пайдаланушының жеке басын растадым">Я подтвердил(а) личность пользователя</span></label><p id="adminRecoveryMessage" class="field-error" role="alert"></p>
+    <button class="btn" type="submit">Выдать временный код</button>
+  </form>
+</details>
+</main>
+<booking-form id="adminBookingEditor"></booking-form>
+<recovery-code-display id="adminRecoveryCode"></recovery-code-display>
+<payment-dialog id="adminPayment"></payment-dialog>
+<script src="/pages/admin.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,6 @@
+flowchart TB
+ UI[Presentation] --> HTTP[HTTP / app.js]
+ HTTP --> BUSINESS[Business models / services]
+ BUSINESS --> PORTS[Structural contracts]
+ INFRA[Infrastructure] -. implements .-> PORTS
+ ROOT[Composition root: app.js] -. injects .-> BUSINESS

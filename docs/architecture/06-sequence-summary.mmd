@@ -1,0 +1,15 @@
+sequenceDiagram
+ participant P0 as Admin UI / API
+ participant P1 as ReportService
+ participant P2 as IRepository
+ participant P3 as IEventLogger
+ P0->>P1: summary(actor, filters)
+ P1->>P1: requireAdmin + проверка дат
+ P1->>P2: listBookings(), listPayments()
+ P2-->>P1: доступные записи
+ P1->>P1: агрегация статусов и сумм
+ P1-->>P0: сводка: paid / refunded / pending
+ P0->>P1: events(actor)
+ P1->>P3: list()
+ P3-->>P1: события
+ P1-->>P0: последние события

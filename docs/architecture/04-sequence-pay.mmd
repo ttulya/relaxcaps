@@ -1,0 +1,14 @@
+sequenceDiagram
+ participant P0 as PaymentDialog / API
+ participant P1 as PaymentService
+ participant P2 as BookingService
+ participant P3 as Repository
+ participant P4 as DemoGateway
+ P0->>P1: pay(actor, id, request)
+ P1->>P2: get(actor, id)
+ P1->>P3: getPaymentByKey(key)
+ P3-->>P1: предыдущий платёж или null
+ P1->>P4: charge(serverAmount, method, scenario)
+ P4-->>P1: paid / declined / ошибка
+ P1->>P3: saveSettlement(booking, payment)
+ P1-->>P0: результат и квитанция

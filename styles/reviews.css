@@ -1,0 +1,48 @@
+.review-item{
+  border-bottom:1px solid #eee;
+  padding:10px 0;
+  font-size:0.95em;
+}
+
+.review-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:4px;
+}
+
+.review-name{
+  font-weight:600;
+  color:#0072ff;
+}
+
+.review-date{
+  font-size:0.8em;
+  color:#777;
+}
+
+.review-stars{
+  margin-bottom:4px;
+}
+
+.filter-box{
+  background:#f5f8ff;
+  border-radius:8px;
+  padding:10px 12px;
+  border:1px solid #dde5ff;
+  font-size:0.9em;
+  margin-bottom:15px;
+}
+
+.filter-box label{
+  font-size:0.85em;
+  margin-right:6px;
+}
+
+.filter-box input[type="date"]{
+  padding:6px 8px;
+  border-radius:6px;
+  border:1px solid #aaa;
+  font-family:'Montserrat',sans-serif;
+  margin-right:8px;
+}

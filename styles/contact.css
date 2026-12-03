@@ -1,0 +1,16 @@
+.qr-box{
+  margin-top:25px;
+  background:#f5f8ff;
+  border-radius:12px;
+  padding:20px;
+  border:1px solid #dde5ff;
+  text-align:center;
+  box-shadow:0 3px 8px rgba(0,0,0,0.08);
+}
+
+.qr-box img{
+  width:180px;
+  height:180px;
+  border-radius:10px;
+  margin-bottom:12px;
+}

@@ -1,0 +1,14 @@
+sequenceDiagram
+ participant P0 as BookingForm / API
+ participant P1 as BookingService
+ participant P2 as Pricing / Availability
+ participant P3 as IRepository
+ participant P4 as IEventLogger
+ P0->>P1: create(actor, input)
+ P1->>P2: quote(duration), allocate(slot)
+ P2->>P3: listBookings()
+ P3-->>P2: занятые интервалы
+ P2-->>P1: стоимость и номер капсулы
+ P1->>P3: saveBooking(booking)
+ P1->>P4: booking.created
+ P1-->>P0: Booking: цена, капсула, unpaid
