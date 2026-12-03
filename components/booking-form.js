@@ -5,9 +5,9 @@ class BookingForm extends HTMLElement {
       ['name','Имя и фамилия','text','autocomplete="name" minlength="2" maxlength="200"'],
       ['phone','Телефон','tel','autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="77001234567"'],
       ['date','Дата','date',''],['time','Время','time','step="60"'],
-      ['duration','Продолжительность, часы','number','min="1" max="24" step="1"']
+      ['duration','Длительность, ч.','number','min="1" max="24" step="1"']
     ];
-    this.innerHTML = `<dialog class="app-dialog booking-dialog" aria-labelledby="${prefix}Title"><h2 id="${prefix}Title">Бронирование</h2><p class="muted">Время Кызылорды (UTC+5). Все поля обязательны.</p><form novalidate>${fields.map(([name,label,type,attrs]) => `<div class="form-field"><label for="${prefix}-${name}">${label}</label><input name="${name}" id="${prefix}-${name}" type="${type}" ${attrs} required aria-describedby="${prefix}-${name}Error"><span class="field-error" id="${prefix}-${name}Error" data-error="${name}"></span></div>`).join('')}<div class="booking-quote" role="status" aria-live="polite"></div><p class="field-error form-error" role="alert"></p><div class="form-actions"><button type="button" class="btn btn-secondary" data-cancel>Отмена</button><button type="submit" class="btn">Сохранить</button></div></form></dialog>`;
+    this.innerHTML = `<dialog class="app-dialog booking-dialog" aria-labelledby="${prefix}Title"><div class="dialog-step" data-kk="3 ҚАДАМНЫҢ 2-ШІСІ · МӘЛІМЕТТЕРІҢІЗ">ШАГ 2 ИЗ 3 · ВАШИ ДАННЫЕ</div><h2 id="${prefix}Title">Бронирование</h2><p class="muted">Время Кызылорды (UTC+5). Все поля обязательны.</p><form novalidate>${fields.map(([name,label,type,attrs]) => `<div class="form-field"><label for="${prefix}-${name}">${label}</label><input name="${name}" id="${prefix}-${name}" type="${type}" ${attrs} required aria-describedby="${prefix}-${name}Error"><span class="field-error" id="${prefix}-${name}Error" data-error="${name}"></span></div>`).join('')}<div class="booking-quote" role="status" aria-live="polite"></div><p class="field-error form-error" role="alert"></p><div class="form-actions"><button type="button" class="btn btn-secondary" data-cancel>Отмена</button><button type="submit" class="btn">Сохранить</button></div></form></dialog>`;
     this.dialog = this.querySelector('dialog'); this.form = this.querySelector('form');
     this.querySelector('[data-cancel]').addEventListener('click',() => this.requestClose());
     this.dialog.addEventListener('cancel',event => { event.preventDefault(); this.requestClose(); });
@@ -26,7 +26,7 @@ class BookingForm extends HTMLElement {
   read() { const values = Object.fromEntries(new FormData(this.form)); return {...values,name:values.name.trim(),phone:values.phone.trim(),duration:Number(values.duration)}; }
   open({booking = null,user = null,duration = '',selection = {},onSave}) {
     if (this.dialog.open) return;
-    this.booking = booking ? {...booking} : null; this.onSave = onSave;
+    this.booking = booking ? {...booking} : null; this.onSave = onSave;this.querySelector('.dialog-step').hidden=Boolean(booking);
     this.form.reset(); this.querySelectorAll('.field-error').forEach(el => { el.textContent = ''; });
     this.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
     this.querySelector('h2').textContent = booking ? 'Редактирование бронирования' : 'Новое бронирование';

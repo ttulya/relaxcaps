@@ -19,7 +19,7 @@
 <script src="/components/status-badge.js"></script>
 <script src="/components/filter-bar.js"></script>
 <script src="/components/booking-form.js"></script>
-</head>
+<link rel="stylesheet" href="/styles/interface.css"></head>
 
 <body class="reviews-page">
 
@@ -36,7 +36,7 @@
   <p id="reviewCount" class="result-count" role="status"></p>
   <div id="reviewsList"></div>
   </div><section class="review-write-panel"><h2>Оставить отзыв</h2>
-  <p class="muted">Отзыв сохранится с вашим именем и текущей датой. Без входа он будет опубликован от имени гостя.</p>
+  <p class="muted">Расскажите, что понравилось и что можно улучшить. Ваши впечатления помогают нам стать лучше.</p>
   <form id="reviewForm" novalidate>
     <label for="reviewText">Ваш отзыв</label>
     <textarea id="reviewText" placeholder="Поделитесь впечатлениями" required maxlength="2000" aria-describedby="reviewError"></textarea>
@@ -44,7 +44,7 @@
     <select id="reviewScore" required><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
     <p id="reviewError" class="field-error" role="alert"></p>
     <div class="form-actions"><button class="btn btn-secondary" type="reset">Очистить</button><button class="btn" type="submit">Отправить отзыв</button></div>
-  </form>
+  </form><p class="review-local-note" data-kk="Оқу нұсқасында пікірлер тек осы браузерде көрінеді.">В учебной версии отзывы видны только в этом браузере.</p>
 </section></div>
 </main>
 

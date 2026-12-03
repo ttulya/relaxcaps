@@ -13,11 +13,11 @@ async function openBooking(duration,selection = {}) {
     }});
   } catch(error) { notify(error.message,'error'); }
 }
-document.querySelectorAll('.tariff-card').forEach(card => {
-  card.setAttribute('role','button'); card.tabIndex = 0;
-  card.setAttribute('aria-label','Забронировать: '+card.querySelector('.tariff-name').textContent);
-  card.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
-});
+document.querySelectorAll('.tariff-card').forEach(card=>{card.setAttribute('aria-label','Выбрать тариф: '+card.querySelector('.tariff-name').textContent);});
+function renderTariffSelection(hours){document.querySelectorAll('.tariff-card').forEach((card,index)=>{const selected=[1,2,3,8][index]===Number(hours);card.classList.toggle('is-selected',selected);card.setAttribute('aria-pressed',String(selected));card.querySelector('.tariff-check').textContent=selected?'✓':'+';});}
+document.getElementById('bookingStay').addEventListener('stay-selection-change',event=>renderTariffSelection(event.detail.duration));
+renderTariffSelection(document.getElementById('bookingStay').read().duration);
+
 function selectTariff(hours) {
   document.querySelectorAll('.tariff-card').forEach((card,index)=>{ const selected=[1,2,3,8][index]===hours; card.classList.toggle('is-selected',selected); card.setAttribute('aria-pressed',String(selected)); card.querySelector('.tariff-check').textContent=selected?'✓':'+'; });
   document.getElementById('bookingStay').selectDuration(hours);

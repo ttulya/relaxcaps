@@ -10,7 +10,9 @@ function loadReviews() {
 function renderReviews() {
   const rows = RelaxData.filterReviews(allReviews,reviewFilters);
   document.getElementById('reviewCount').textContent = `Найдено: ${rows.length} из ${allReviews.length}`;
-  document.getElementById('reviewsList').innerHTML = rows.length ? rows.map(r => `<article class="review-item"><div class="review-header"><span class="review-name">${escapeHtml(r.name || 'Гость')}</span><span class="review-date">${escapeHtml(r.date || '')}</span></div><div class="review-stars" aria-label="Оценка ${Number(r.score)} из 5">${'★'.repeat(Number(r.score))}</div><p class="review-text">${escapeHtml(r.text)}</p></article>`).join('') : `<p class="empty-state">${allReviews.length ? 'По вашему запросу ничего не найдено. Измените фильтры.' : 'Пока нет отзывов. Оставьте первый!'}</p>`;
+  document.getElementById('reviewsList').innerHTML = rows.length ? rows.map(r => `<article class="review-item"><div class="review-header"><span class="review-name">${escapeHtml(r.name || 'Гость')}</span><span class="review-date">${escapeHtml(r.date || '')}</span></div><div class="review-stars" aria-label="Оценка ${Number(r.score)} из 5">${'★'.repeat(Number(r.score))}</div><p class="review-text">${escapeHtml(r.text)}</p></article>`).join('') : `<p class="empty-state">${allReviews.length ? 'По вашему запросу ничего не найдено. Измените фильтры.' : 'Пока нет отзывов. Оставьте первый!'}</p>${!allReviews.length?'<p><a class="text-link" href="#reviewForm" data-kk="Пікір жазу">Написать отзыв →</a></p>':''}`;
+  RelaxI18n.translate(document.getElementById('reviewCount'));
+  RelaxI18n.translate(document.getElementById('reviewsList'));
 }
 document.getElementById('reviewFilters').addEventListener('filters-change',event => { reviewFilters = event.detail; renderReviews(); });
 document.getElementById('reviewForm').addEventListener('submit',async event => {

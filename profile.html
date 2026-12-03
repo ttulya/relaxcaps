@@ -22,7 +22,7 @@
 <script src="/components/payment-dialog.js"></script>
 <script src="/components/booking-actions.js"></script>
 <script src="/components/recovery-code-display.js"></script>
-</head>
+<link rel="stylesheet" href="/styles/interface.css"></head>
 <body class="profile-page">
 
 <!-- Меню закрыто по умолчанию -->
@@ -67,11 +67,12 @@
       <label for="authPass">Пароль</label>
       <input id="authPass" type="password" placeholder="Пароль" required autocomplete="current-password" maxlength="128">
       <small id="passwordHint" hidden>Не менее 8 символов, минимум одна буква и одна цифра.</small>
+    <p id="forgotHint"><a href="/profile.html?mode=reset" id="forgotPassword">Забыли пароль?</a></p>
       <p id="authMessage" role="status" aria-live="polite"></p>
       <button class="btn" id="authSubmit" type="submit">Войти</button>
     </form>
     <p id="switchHint"><a href="#" onclick="setMode('register');return false">Нет аккаунта? Зарегистрироваться</a></p>
-    <p id="forgotHint"><a href="/profile.html?mode=reset" id="forgotPassword">Забыли пароль?</a></p>
+
     <div id="recoveryMethods" class="recovery-methods" hidden><button type="button" data-recovery-mode="reset" onclick="setMode('reset')" data-kk="Пошта арқылы">Через почту</button><button type="button" data-recovery-mode="backup" onclick="setMode('backup')" data-kk="Резервтік код">Резервный код</button><button type="button" data-recovery-mode="admin-code" onclick="setMode('admin-code')" data-kk="Әкімші коды">Код администратора</button></div><form id="emailRequestForm" class="recovery-form" hidden>
       <label for="recoveryEmail">Электронная почта аккаунта</label>
       <input id="recoveryEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
@@ -114,7 +115,15 @@
   </div>
 
   <div id="profileBlock" hidden>
-    <h3>Профиль</h3>
+    <div class="profile-actions-bar"><a class="btn btn-lime" href="/booking.html" data-kk="Капсуланы брондау">Забронировать капсулу</a><a class="btn btn-secondary" href="/support.html" data-kk="Әкімшіге жазу">Написать администратору</a></div>
+    <a id="adminLink" class="btn" href="admin.html" hidden>Открыть админку</a>
+    <h3>Ваши бронирования</h3>
+    <filter-bar id="profileFilters" kind="booking"></filter-bar>
+    <p id="myBookingCount" class="result-count" role="status"></p>
+    <button class="btn btn-secondary" onclick="loadMyBookings()">Обновить список</button>
+    <div id="myBookings"></div>
+
+    <details class="account-settings-group"><summary data-kk="Профиль және қауіпсіздік">Мои данные и безопасность</summary>    <h3>Профиль</h3>
     <div id="userInfo" class="info-box"></div>
     <details class="account-security" id="emailSettings">
       <summary>Почта для восстановления пароля</summary>
@@ -136,14 +145,8 @@
       </form>
     </details>
 
-    <a id="adminLink" class="btn" href="admin.html" hidden>Открыть админку</a>
-    <h3>Ваши бронирования</h3>
-    <filter-bar id="profileFilters" kind="booking"></filter-bar>
-    <p id="myBookingCount" class="result-count" role="status"></p>
-    <button class="btn btn-secondary" onclick="loadMyBookings()">Обновить список</button>
-    <div id="myBookings"></div>
-
-    <button class="btn" onclick="logout()">Выйти</button>
+</details>
+    <button class="btn btn-secondary profile-logout" onclick="logout()">Выйти из аккаунта</button>
   </div>
 </section>
 </main>
