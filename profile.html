@@ -76,7 +76,7 @@
     <div id="recoveryMethods" class="recovery-methods" hidden><button type="button" data-recovery-mode="reset" onclick="setMode('reset')" data-kk="Пошта арқылы">Через почту</button><button type="button" data-recovery-mode="backup" onclick="setMode('backup')" data-kk="Резервтік код">Резервный код</button><button type="button" data-recovery-mode="admin-code" onclick="setMode('admin-code')" data-kk="Әкімші коды">Код администратора</button></div><form id="emailRequestForm" class="recovery-form" hidden>
       <label for="recoveryEmail">Электронная почта аккаунта</label>
       <input id="recoveryEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
-      <p class="muted">Отправим одноразовый код. Он действует 15 минут.</p>
+      <p class="muted">Отправим код из 6 цифр. Он действует 10 минут.</p>
       <p id="emailRequestMessage" class="field-error" role="alert"></p>
       <button class="btn full-width" id="sendRecoveryEmail" type="submit">Отправить код на почту</button>
       <div class="recovery-links"><button class="text-button" type="button" id="alreadyHaveEmailCode">Уже есть код из письма</button><button class="text-button" type="button" onclick="setMode('login')">Вернуться ко входу</button></div>
@@ -86,8 +86,8 @@
       <p id="emailSentNotice" class="success-note" role="status"></p>
       <label for="emailResetAddress">Электронная почта</label>
       <input id="emailResetAddress" type="email" autocomplete="email" maxlength="254" required>
-      <label for="emailResetCode">Код из письма</label>
-      <input id="emailResetCode" autocomplete="one-time-code" spellcheck="false" maxlength="80" placeholder="Вставьте код целиком" required>
+      <label for="emailResetCode">Код из 6 цифр</label>
+      <input id="emailResetCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="80" placeholder="123456" required>
       <label for="emailResetPassword">Новый пароль</label>
       <input id="emailResetPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
       <small>8–128 символов, минимум одна буква и одна цифра.</small>

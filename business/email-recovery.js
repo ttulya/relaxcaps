@@ -1,10 +1,13 @@
 'use strict';
-const {randomBytes,createHash} = require('crypto');
+const {randomBytes,randomInt,createHash,scrypt} = require('crypto');
+const {promisify} = require('util');
 const {hashPassword,validatePassword} = require('../credentials');
 const {fail} = require('./errors');
 const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 const validEmail = value => typeof value === 'string' && value.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
 const digest = value => createHash('sha256').update(value).digest('hex');
+const derive = promisify(scrypt);
+const codeDigest = async (code,salt) => salt ? (await derive(code,salt,32)).toString('hex') : digest(code);
 const message = 'Если аккаунт с этой почтой существует, мы отправим код восстановления. Проверьте «Входящие» и «Спам».';
 
 function installEmailRecovery({app,auth,mailer,clock,logger}) {
@@ -27,10 +30,10 @@ function installEmailRecovery({app,auth,mailer,clock,logger}) {
     const delivery = (async() => {
       const user = await auth.findByEmail(email);
       if (!user) return;
-      const secret = randomBytes(16).toString('hex');
-      const code = secret.toUpperCase().match(/.{8}/g).join('-');
-      const codeHash = digest(secret);
-      await auth.saveEmailRecovery(user.id,email,codeHash,new Date(clock.now().getTime()+15*60000));
+      const code = String(randomInt(0,1000000)).padStart(6,'0');
+      const salt = randomBytes(16).toString('hex');
+      const codeHash = await codeDigest(code,salt);
+      await auth.saveEmailRecovery(user.id,email,codeHash,new Date(clock.now().getTime()+10*60000),salt);
       try { await mailer.sendRecovery({email,code,lang:req.body?.lang==='kk'?'kk':'ru'}); logger.record('recovery.email.accepted',{userId:user.id}); }
       catch { await auth.revokeEmailRecovery(user.id,codeHash); throw new Error('MAIL_DELIVERY_FAILED'); }
     })();
@@ -47,9 +50,11 @@ function installEmailRecovery({app,auth,mailer,clock,logger}) {
     if (req.body.password !== req.body.passwordConfirm) fail('PASSWORD_MISMATCH','Пароли не совпадают.');
     const secret = typeof req.body?.code === 'string' && req.body.code.length <= 80 ? req.body.code.replace(/[\s-]/g,'').toLowerCase() : '';
     const invalid = 'Неверный, просроченный или уже использованный код. Запросите новое письмо.';
-    if (!validEmail(email) || !/^[a-f0-9]{32}$/.test(secret)) fail('RECOVERY_CODE',invalid);
+    if (!validEmail(email) || !/^(?:[0-9]{6}|[a-f0-9]{32})$/.test(secret)) fail('RECOVERY_CODE',invalid);
+    const challenge = await auth.getEmailRecovery(email);
+    const codeHash = await codeDigest(secret,challenge?.salt);
     const next = await hashPassword(req.body.password);
-    if (!await auth.consumeEmailRecovery(email,digest(secret),next,clock.now())) fail('RECOVERY_CODE',invalid);
+    if (!await auth.consumeEmailRecovery(email,codeHash,next,clock.now())) fail('RECOVERY_CODE',invalid);
     res.clearCookie('relaxcaps_session',{path:'/'}).json({ok:true,message:'Пароль изменён. Войдите с новым паролем.'});
   });
   app.patch('/api/auth/email',async(req,res) => {

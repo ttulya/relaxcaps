@@ -70,7 +70,7 @@ setInterval(updateRetryCountdown,1000);
 el('emailResetForm').addEventListener('submit',async event => {
   event.preventDefault(); const button = event.submitter; if (button.disabled) return;
   const body = {email:el('emailResetAddress').value.trim(),code:el('emailResetCode').value.trim(),password:el('emailResetPassword').value,passwordConfirm:el('emailResetConfirm').value};
-  if (!/^[a-f0-9]{32}$/i.test(body.code.replace(/[\s-]/g,''))) { el('emailResetMessage').textContent = 'Скопируйте код из письма целиком.'; el('emailResetCode').focus(); return; }
+  if (!/^(?:[0-9]{6}|[a-f0-9]{32})$/i.test(body.code.replace(/[\s-]/g,''))) { el('emailResetMessage').textContent = RelaxI18n.lang==='kk' ? 'Хаттағы 6 цифрдан тұратын кодты енгізіңіз.' : 'Введите код из 6 цифр из письма.'; el('emailResetCode').focus(); return; }
   if (body.password !== body.passwordConfirm) { el('emailResetMessage').textContent = 'Пароли не совпадают.'; el('emailResetConfirm').focus(); return; }
   button.disabled = true; el('emailResetMessage').textContent = '';
   try {

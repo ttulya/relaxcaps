@@ -25,6 +25,10 @@ async function initialize() {
  IF OBJECT_ID('dbo.EmailPasswordRecovery','U') IS NULL CREATE TABLE dbo.EmailPasswordRecovery (
  UserId int NOT NULL PRIMARY KEY REFERENCES dbo.Users(Id) ON DELETE CASCADE,
  Email nvarchar(254) NOT NULL, CodeHash char(64) NOT NULL, ExpiresAt datetime2 NOT NULL);`);
+ await query(`IF COL_LENGTH('dbo.EmailPasswordRecovery','CodeSalt') IS NULL
+ ALTER TABLE dbo.EmailPasswordRecovery ADD CodeSalt varchar(64) NULL;
+ IF COL_LENGTH('dbo.EmailPasswordRecovery','Attempts') IS NULL
+ ALTER TABLE dbo.EmailPasswordRecovery ADD Attempts int NOT NULL CONSTRAINT DF_RelaxCaps_EmailRecovery_Attempts DEFAULT 5 WITH VALUES;`);
 }
 async function createAccount(data,isAdmin=false) {
  const error=validateAccount(data);
@@ -152,22 +156,30 @@ async function findByEmail(email) {
  const rows=await query('SELECT Id AS id,Email AS email FROM dbo.Users WHERE Email=@email',[param('@email','NVarChar',email)]);
  return rows[0]||null;
 }
-async function saveEmailRecovery(userId,email,codeHash,expires) {
+async function saveEmailRecovery(userId,email,codeHash,expires,salt=null) {
  await query(`SET XACT_ABORT ON; BEGIN TRANSACTION;
  IF EXISTS (SELECT 1 FROM dbo.Users WITH (UPDLOCK,HOLDLOCK) WHERE Id=@id AND Email=@email) BEGIN
  DELETE FROM dbo.EmailPasswordRecovery WHERE UserId=@id;
- INSERT INTO dbo.EmailPasswordRecovery(UserId,Email,CodeHash,ExpiresAt) VALUES(@id,@email,@hash,@expires); END;
- COMMIT;`,[param('@id','Int',userId),param('@email','NVarChar',email),param('@hash','Char',codeHash),param('@expires','DateTime2',expires.toISOString())]);
+ INSERT INTO dbo.EmailPasswordRecovery(UserId,Email,CodeHash,ExpiresAt,CodeSalt,Attempts) VALUES(@id,@email,@hash,@expires,@salt,5); END;
+ COMMIT;`,[param('@id','Int',userId),param('@email','NVarChar',email),param('@hash','Char',codeHash),param('@expires','DateTime2',expires.toISOString()),param('@salt','VarChar',salt)]);
+}
+async function getEmailRecovery(email) {
+ const rows=await query(`SELECT r.CodeSalt AS salt FROM dbo.EmailPasswordRecovery r
+ JOIN dbo.Users u ON u.Id=r.UserId WHERE r.Email=@email AND u.Email=@email`,[param('@email','NVarChar',email)]);
+ return rows[0]||null;
 }
 async function revokeEmailRecovery(userId,codeHash) {
  await query('DELETE FROM dbo.EmailPasswordRecovery WHERE UserId=@id AND CodeHash=@hash',[param('@id','Int',userId),param('@hash','Char',codeHash)]);
 }
 async function consumeEmailRecovery(email,codeHash,next,now) {
  const rows=await query(`SET XACT_ABORT ON; BEGIN TRANSACTION;
- DECLARE @id int;
- SELECT @id=u.Id FROM dbo.Users u WITH (UPDLOCK,HOLDLOCK) JOIN dbo.EmailPasswordRecovery r WITH (UPDLOCK,HOLDLOCK) ON r.UserId=u.Id
- WHERE u.Email=@email AND r.Email=@email AND r.CodeHash=@code AND r.ExpiresAt>@now;
+ DECLARE @id int, @actual char(64);
+ SELECT @id=u.Id,@actual=r.CodeHash FROM dbo.Users u WITH (UPDLOCK,HOLDLOCK) JOIN dbo.EmailPasswordRecovery r WITH (UPDLOCK,HOLDLOCK) ON r.UserId=u.Id
+ WHERE u.Email=@email AND r.Email=@email AND r.ExpiresAt>@now AND r.Attempts>0;
  IF @id IS NULL BEGIN ROLLBACK; SELECT CAST(0 AS bit) AS changed; RETURN; END;
+ IF @actual<>@code BEGIN
+ UPDATE dbo.EmailPasswordRecovery SET Attempts=Attempts-1 WHERE UserId=@id;
+ COMMIT; SELECT CAST(0 AS bit) AS changed; RETURN; END;
  UPDATE dbo.Users SET PasswordHash=@hash,PasswordSalt=@salt,PasswordIterations=@iterations WHERE Id=@id;
  DELETE FROM dbo.EmailPasswordRecovery WHERE UserId=@id;
  DELETE FROM dbo.PasswordRecovery WHERE UserId=@id;
@@ -189,5 +201,5 @@ async function updateEmail(userId,email,password) {
  if(result[0]?.duplicate) fail('DUPLICATE_EMAIL','Эта почта уже привязана к другому аккаунту.',409);
  return publicUser(result[0]);
 }
-return {initialize,createAccount,findByEmail,saveEmailRecovery,revokeEmailRecovery,consumeEmailRecovery,updateEmail,middleware(){return (req,res,next)=>next();},router(){return app;}};
+return {initialize,createAccount,findByEmail,saveEmailRecovery,getEmailRecovery,revokeEmailRecovery,consumeEmailRecovery,updateEmail,middleware(){return (req,res,next)=>next();},router(){return app;}};
 };

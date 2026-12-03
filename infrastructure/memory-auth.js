@@ -111,12 +111,18 @@ module.exports = function createMemoryAuth({clock, logger, demoAccounts = false}
     return routes;
   }
   async function findByEmail(email) { const user = [...users.values()].find(user => user.email === email); return user ? publicUser(user) : null; }
-  async function saveEmailRecovery(userId,email,codeHash,expires) { if (users.get(userId)?.email === email) emailCodes.set(userId,{email,hash:codeHash,expires:expires.getTime()}); }
+  async function saveEmailRecovery(userId,email,codeHash,expires,salt=null) { if (users.get(userId)?.email === email) emailCodes.set(userId,{email,hash:codeHash,expires:expires.getTime(),salt,attempts:5}); }
+  async function getEmailRecovery(email) {
+    const user = [...users.values()].find(user => user.email === email);
+    const code = user && emailCodes.get(user.id);
+    return code ? {salt:code.salt} : null;
+  }
   async function revokeEmailRecovery(userId,codeHash) { if (emailCodes.get(userId)?.hash === codeHash) emailCodes.delete(userId); }
   async function consumeEmailRecovery(email,codeHash,next,now) {
     const user = [...users.values()].find(user => user.email === email);
     const code = user && emailCodes.get(user.id);
-    if (!code || code.hash !== codeHash || code.email !== email || code.expires <= now.getTime()) return false;
+    if (!code || code.attempts <= 0 || code.email !== email || code.expires <= now.getTime()) return false;
+    if (code.hash !== codeHash) { code.attempts--; return false; }
     Object.assign(user,next); emailCodes.delete(user.id); codes.delete(user.id);
     for (const [token,session] of sessions) if (session.userId === user.id) sessions.delete(token);
     return true;
@@ -127,5 +133,5 @@ module.exports = function createMemoryAuth({clock, logger, demoAccounts = false}
     if ([...users.values()].some(item => item.id !== userId && item.email === email)) fail('DUPLICATE_EMAIL','Эта почта уже привязана к другому аккаунту.',409);
     user.email = email; emailCodes.delete(userId); return publicUser(user);
   }
-  return {initialize,middleware,router,createAccount,findByEmail,saveEmailRecovery,revokeEmailRecovery,consumeEmailRecovery,updateEmail};
+  return {initialize,middleware,router,createAccount,findByEmail,saveEmailRecovery,getEmailRecovery,revokeEmailRecovery,consumeEmailRecovery,updateEmail};
 };
