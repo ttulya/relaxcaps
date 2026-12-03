@@ -1,0 +1,228 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RelaxCaps — Лабораторная работа №8</title><style>
+body{font:15px/1.75 'Segoe UI',Arial,sans-serif;color:#233c4e;background:#edf2f4;margin:0}main{max-width:1080px;margin:35px auto;padding:45px 55px;background:white}h1{font-size:40px;line-height:1.2;font-weight:550;letter-spacing:-1.2px}h2{font-size:24px;margin-top:42px;border-top:1px solid #dbe5ea;padding-top:23px;font-weight:550}h3{font-size:18px}.kicker{color:#7b939f;letter-spacing:2px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:28px 0}.metrics>div{background:#eef4e6;padding:20px;font-size:12px}.metrics b{display:block;font-size:30px;font-weight:550}table{border-collapse:collapse;width:100%;font-size:12px;margin:20px 0}th,td{padding:10px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #dce6ec}th{background:#ecf2f5;font-weight:600}pre{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f8;padding:12px;max-height:280px;overflow:auto}a{color:#326882}img{max-width:100%;border:1px solid #dce6ec}.notice{padding:18px 20px;background:#f5f1e5;border-left:3px solid #c7b581}.diagram{background:#f1f5f6;padding:20px;text-align:center;font-family:monospace}.toolbar{text-align:right}button{padding:10px 15px;cursor:pointer}@media print{body{background:white}main{margin:0;padding:12px;max-width:none}.toolbar{display:none}h2{break-after:avoid}tr,img{break-inside:avoid}details pre{display:block;max-height:none}a{text-decoration:none;color:inherit}}@media(max-width:700px){main{margin:0;padding:25px 18px}h1{font-size:30px}.metrics{grid-template-columns:1fr 1fr}table{display:block;overflow:auto}}
+</style></head><body><main><div class="toolbar"><button onclick="window.print()">Печать / сохранить PDF</button></div><p class="kicker">RELAXCAPS / QUALITY ENGINEERING</p><h1>Лабораторная работа №8.<br>Комплексное тестирование системы</h1><p>Вариант: капсульный отель / система бронирования. Интеграция, нагрузка, безопасность и автоматизация контроля качества.</p><p>Сформировано: 03.12.2026 20:20 UTC+5. Исполнитель / группа: ____________________</p>
+<div class="metrics"><div><b>90</b>автоматических тестов Node</div><div><b>18</b>тестов pytest</div><div><b>56,739</b>запросов Locust</div><div><b>0</b>ошибок автоматических тестов</div></div>
+<h2>1. Цель и среда</h2><p>Проверить взаимодействие интерфейса, HTTP API, авторизации, бизнес-логики и SQL Server; измерить поведение при нагрузке; подтвердить изоляцию пользователей и работу контроля качества. Использованы Node.js 24, Python 3.14 локально, pytest, requests, Locust, psutil, Bandit, npm audit, SQL Server Express и GitHub Actions.</p><p>Все HTTP-тесты и нагрузка выполнялись на собственных одноразовых серверах в режиме <code>--memory</code>. Реальные SQL-проверки отдельно использовали локальную временную таблицу и собственные тестовые записи с очисткой в finally. Платежи учебные, почта заменена тестовым адаптером.</p>
+<h2>2. Архитектура и потенциальные ошибки</h2><div class="diagram">Браузер (HTML / JS / 3D)<br>↓ HTTP JSON + cookie сессии<br>Express API → Авторизация и роли<br>↓<br>Бронирование · Оплата · Поддержка · Восстановление · Документы<br>↓<br>MemoryRepository (тесты) / SQL-адаптер → SQL Server<br>Почтовый адаптер → SMTP (в тестах — подмена)</div><table><thead><tr><th>Компонент</th><th>Обмен данными</th><th>Два возможных сбоя</th><th>Проверки интеграции</th></tr></thead><tbody><tr><td>Интерфейс / HTML, компоненты</td><td>Форма → fetch → API; ответ → DOM</td><td>Неверное поле; потеря соединения</td><td>pytest API + ручная проверка браузера</td></tr><tr><td>HTTP / Express app.js</td><td>Маршруты → авторизация → бизнес-сервисы</td><td>Некорректный JSON; неизвестный ресурс</td><td>Node integration + pytest</td></tr><tr><td>Авторизация и восстановление</td><td>Cookie сессии → пользователь; код → смена пароля</td><td>Истёкший код; повторное использование</td><td>Node: почта, временные коды, отзыв сессий</td></tr><tr><td>Бронирование и платежи</td><td>Проверка доступности → цена → репозиторий</td><td>Пересечение интервалов; повтор платежа</td><td>Unit, concurrency, API, SQL smoke</td></tr><tr><td>SQL Server Express</td><td>Параметризованный SQL через адаптер</td><td>NULL в обязательном поле; откат незавершённой транзакции</td><td>Реальные CRUD/rollback + прикладные SQL-проверки</td></tr><tr><td>Чат поддержки</td><td>Гость / администратор → сервис → SQL сообщения</td><td>Чтение чужого диалога; запись в закрытый диалог</td><td>13 новых Node-тестов + pytest + SQL + браузер</td></tr><tr><td>Почта SMTP</td><td>Сервис восстановления → почтовый адаптер</td><td>Недоступность отправки; просроченный код</td><td>Тестовый адаптер, без реальной отправки</td></tr><tr><td>PDF и отчёты</td><td>Данные брони → PDFKit / CSV</td><td>Чужая квитанция; неэкранированные данные</td><td>Integration PDF + report-export</td></tr><tr><td>3D / Three.js</td><td>Локальные модули, PBR-карты, WebGL</td><td>WebGL недоступен; не загрузилась текстура</td><td>Браузер: вход внутрь, ракурсы, материалы, fallback в коде</td></tr></tbody></table>
+<h2>3. REST API: фактические HTTP-ответы</h2><p>Проверены GET, POST, PATCH, DELETE, неизвестные ID, пустые тела, некорректный JSON, роли и границы. Изменение существующей брони в контракте проекта выполняется PATCH, поскольку передаются отдельные изменённые поля. Таблица содержит реальные ответы requests; резервные секреты удалены из сохраняемых результатов.</p><table><thead><tr><th>№</th><th>Проверка</th><th>Ожидалось</th><th>Получено</th><th>Содержимое ответа</th></tr></thead><tbody><tr><td>1</td><td>login valid user</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: 2,
+    &quot;firstName&quot;: &quot;Демо&quot;,
+    &quot;lastName&quot;: &quot;Гость&quot;,
+    &quot;phone&quot;: &quot;77000000002&quot;,
+    &quot;login&quot;: &quot;demo_guest&quot;,
+    &quot;email&quot;: null,
+    &quot;isAdmin&quot;: false
+  }
+}</pre></details></td></tr><tr><td>2</td><td>login administrator</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: 1,
+    &quot;firstName&quot;: &quot;Демо&quot;,
+    &quot;lastName&quot;: &quot;Администратор&quot;,
+    &quot;phone&quot;: &quot;77000000001&quot;,
+    &quot;login&quot;: &quot;admin&quot;,
+    &quot;email&quot;: null,
+    &quot;isAdmin&quot;: true
+  }
+}</pre></details></td></tr><tr><td>3</td><td>GET bookings</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>[]</pre></details></td></tr><tr><td>4</td><td>POST booking</td><td>201</td><td>201</td><td><details><summary>Ответ</summary><pre>{
+  &quot;id&quot;: &quot;0a21cf6a3eea4e52903ab67418ace7cc&quot;,
+  &quot;userId&quot;: 2,
+  &quot;name&quot;: &quot;Тест Лабораторная&quot;,
+  &quot;phone&quot;: &quot;77000009999&quot;,
+  &quot;date&quot;: &quot;2035-05-20&quot;,
+  &quot;time&quot;: &quot;10:00&quot;,
+  &quot;duration&quot;: 2,
+  &quot;status&quot;: &quot;new&quot;,
+  &quot;capsuleId&quot;: &quot;C1&quot;,
+  &quot;amount&quot;: 4800,
+  &quot;usdCents&quot;: 1000,
+  &quot;rate&quot;: 480,
+  &quot;currency&quot;: &quot;KZT&quot;,
+  &quot;paymentStatus&quot;: &quot;unpaid&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.259Z&quot;
+}</pre></details></td></tr><tr><td>5</td><td>PATCH booking</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;id&quot;: &quot;0a21cf6a3eea4e52903ab67418ace7cc&quot;,
+  &quot;userId&quot;: 2,
+  &quot;name&quot;: &quot;Тест Лабораторная&quot;,
+  &quot;phone&quot;: &quot;77000009999&quot;,
+  &quot;date&quot;: &quot;2035-05-20&quot;,
+  &quot;time&quot;: &quot;10:00&quot;,
+  &quot;duration&quot;: 3,
+  &quot;status&quot;: &quot;new&quot;,
+  &quot;capsuleId&quot;: &quot;C1&quot;,
+  &quot;amount&quot;: 6240,
+  &quot;usdCents&quot;: 1300,
+  &quot;rate&quot;: 480,
+  &quot;currency&quot;: &quot;KZT&quot;,
+  &quot;paymentStatus&quot;: &quot;unpaid&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.259Z&quot;
+}</pre></details></td></tr><tr><td>6</td><td>DELETE booking</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;ok&quot;: true
+}</pre></details></td></tr><tr><td>7</td><td>GET removed booking</td><td>404</td><td>404</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Бронирование не найдено.&quot;,
+  &quot;code&quot;: &quot;BOOKING_NOT_FOUND&quot;,
+  &quot;requestId&quot;: &quot;3902ee9b-175f-4668-ac00-f9d80ca2990e&quot;
+}</pre></details></td></tr><tr><td>8</td><td>valid duration 1</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;duration&quot;: 1,
+  &quot;usdCents&quot;: 600,
+  &quot;packages&quot;: [
+    &quot;basic&quot;
+  ],
+  &quot;amount&quot;: 2880,
+  &quot;currency&quot;: &quot;KZT&quot;,
+  &quot;rate&quot;: 480,
+  &quot;rateType&quot;: &quot;fixed&quot;,
+  &quot;demo&quot;: true
+}</pre></details></td></tr><tr><td>9</td><td>valid duration 24</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;duration&quot;: 24,
+  &quot;usdCents&quot;: 7200,
+  &quot;packages&quot;: [
+    &quot;night&quot;,
+    &quot;night&quot;,
+    &quot;night&quot;
+  ],
+  &quot;amount&quot;: 34560,
+  &quot;currency&quot;: &quot;KZT&quot;,
+  &quot;rate&quot;: 480,
+  &quot;rateType&quot;: &quot;fixed&quot;,
+  &quot;demo&quot;: true
+}</pre></details></td></tr><tr><td>10</td><td>invalid duration 0</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Продолжительность — целое число от 1 до 24 часов.&quot;,
+  &quot;code&quot;: &quot;INVALID_DURATION&quot;,
+  &quot;requestId&quot;: &quot;c4fcbe44-86f6-44ff-8d25-b9659a508860&quot;
+}</pre></details></td></tr><tr><td>11</td><td>invalid duration 25</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Продолжительность — целое число от 1 до 24 часов.&quot;,
+  &quot;code&quot;: &quot;INVALID_DURATION&quot;,
+  &quot;requestId&quot;: &quot;ab18e86e-7c84-42f7-8ec2-5fd8941ad4c7&quot;
+}</pre></details></td></tr><tr><td>12</td><td>invalid duration 1.5</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Продолжительность — целое число от 1 до 24 часов.&quot;,
+  &quot;code&quot;: &quot;INVALID_DURATION&quot;,
+  &quot;requestId&quot;: &quot;9400e3a8-3524-41ad-b09c-12b2ad09d019&quot;
+}</pre></details></td></tr><tr><td>13</td><td>empty JSON</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Введите имя: 2–200 символов, буквы, пробел, дефис или апостроф. Телефон должен содержать от 10 до 15 цифр. Выберите существующую дату. Укажите время от 00:00 до 23:59. Продолжительность — целое число от 1 до 24 часов.&quot;,
+  &quot;code&quot;: &quot;VALIDATION&quot;,
+  &quot;fields&quot;: {
+    &quot;name&quot;: &quot;Введите имя: 2–200 символов, буквы, пробел, дефис или апостроф.&quot;,
+    &quot;phone&quot;: &quot;Телефон должен содержать от 10 до 15 цифр.&quot;,
+    &quot;date&quot;: &quot;Выберите существующую дату.&quot;,
+    &quot;time&quot;: &quot;Укажите время от 00:00 до 23:59.&quot;,
+    &quot;duration&quot;: &quot;Продолжительность — целое число от 1 до 24 часов.&quot;
+  },
+  &quot;requestId&quot;: &quot;abeae8de-92a2-4f06-a735-093984aea164&quot;
+}</pre></details></td></tr><tr><td>14</td><td>malformed JSON</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Некорректный JSON в запросе.&quot;,
+  &quot;code&quot;: &quot;INVALID_JSON&quot;,
+  &quot;requestId&quot;: &quot;a8f677af-5c1c-4df8-9fc9-a5854c86e6c8&quot;
+}</pre></details></td></tr><tr><td>15</td><td>unknown record</td><td>404</td><td>404</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Бронирование не найдено.&quot;,
+  &quot;code&quot;: &quot;BOOKING_NOT_FOUND&quot;,
+  &quot;requestId&quot;: &quot;4fbc4ac1-3c48-43b7-a576-ff8252972c78&quot;
+}</pre></details></td></tr><tr><td>16</td><td>anonymous protected resource</td><td>401</td><td>401</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Сначала войдите в аккаунт.&quot;,
+  &quot;code&quot;: &quot;AUTH_REQUIRED&quot;,
+  &quot;requestId&quot;: &quot;fcda1f8c-afa0-44cd-af55-924c81e46d51&quot;
+}</pre></details></td></tr><tr><td>17</td><td>role isolation</td><td>403</td><td>403</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Доступ только для администратора.&quot;,
+  &quot;code&quot;: &quot;ADMIN_REQUIRED&quot;,
+  &quot;requestId&quot;: &quot;f70fe934-eefe-45ca-979a-29b666bebb23&quot;
+}</pre></details></td></tr><tr><td>18</td><td>weak password</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Пароль: 8–128 символов, минимум одна буква и одна цифра.&quot;,
+  &quot;code&quot;: &quot;ACCOUNT_VALIDATION&quot;,
+  &quot;requestId&quot;: &quot;8a07945d-c63e-4241-afd6-9c6124421036&quot;
+}</pre></details></td></tr><tr><td>19</td><td>weak password</td><td>400</td><td>400</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Пароль: 8–128 символов, минимум одна буква и одна цифра.&quot;,
+  &quot;code&quot;: &quot;ACCOUNT_VALIDATION&quot;,
+  &quot;requestId&quot;: &quot;8580214d-9e00-4cee-9dc8-90cdeb663282&quot;
+}</pre></details></td></tr><tr><td>20</td><td>wrong login</td><td>401</td><td>401</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Неверный логин или пароль.&quot;,
+  &quot;code&quot;: &quot;INVALID_CREDENTIALS&quot;,
+  &quot;requestId&quot;: &quot;cdd559f6-a895-465c-85cb-20edfd39bee8&quot;
+}</pre></details></td></tr><tr><td>21</td><td>guest support create</td><td>201</td><td>201</td><td><details><summary>Ответ</summary><pre>{
+  &quot;thread&quot;: {
+    &quot;id&quot;: &quot;3af33712-efdf-4209-95e7-45a3cef3e4a1&quot;,
+    &quot;userId&quot;: null,
+    &quot;name&quot;: &quot;Лабораторный гость&quot;,
+    &quot;login&quot;: &quot;&quot;,
+    &quot;contact&quot;: &quot;&quot;,
+    &quot;subject&quot;: &quot;Документы&quot;,
+    &quot;status&quot;: &quot;open&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.909Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-03T15:01:56.909Z&quot;,
+    &quot;adminReadAt&quot;: null,
+    &quot;guestReadAt&quot;: null
+  },
+  &quot;messages&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;senderRole&quot;: &quot;guest&quot;,
+      &quot;body&quot;: &quot;Помогите оформить справку&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.909Z&quot;
+    }
+  ]
+}</pre></details></td></tr><tr><td>22</td><td>admin replies to guest</td><td>201</td><td>201</td><td><details><summary>Ответ</summary><pre>{
+  &quot;id&quot;: 2,
+  &quot;senderRole&quot;: &quot;admin&quot;,
+  &quot;body&quot;: &quot;Напишите номер бронирования&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.936Z&quot;
+}</pre></details></td></tr><tr><td>23</td><td>guest receives reply</td><td>200</td><td>200</td><td><details><summary>Ответ</summary><pre>{
+  &quot;thread&quot;: {
+    &quot;id&quot;: &quot;3af33712-efdf-4209-95e7-45a3cef3e4a1&quot;,
+    &quot;userId&quot;: null,
+    &quot;name&quot;: &quot;Лабораторный гость&quot;,
+    &quot;login&quot;: &quot;&quot;,
+    &quot;contact&quot;: &quot;&quot;,
+    &quot;subject&quot;: &quot;Документы&quot;,
+    &quot;status&quot;: &quot;open&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.909Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-12-03T15:01:56.936Z&quot;,
+    &quot;adminReadAt&quot;: null,
+    &quot;guestReadAt&quot;: null
+  },
+  &quot;messages&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;senderRole&quot;: &quot;guest&quot;,
+      &quot;body&quot;: &quot;Помогите оформить справку&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.909Z&quot;
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;senderRole&quot;: &quot;admin&quot;,
+      &quot;body&quot;: &quot;Напишите номер бронирования&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T15:01:56.936Z&quot;
+    }
+  ]
+}</pre></details></td></tr><tr><td>24</td><td>other visitor cannot read</td><td>404</td><td>404</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Обращение не найдено.&quot;,
+  &quot;code&quot;: &quot;SUPPORT_NOT_FOUND&quot;,
+  &quot;requestId&quot;: &quot;124243fc-224c-4ff4-9cdc-07d9c7ccd436&quot;
+}</pre></details></td></tr><tr><td>25</td><td>cross-origin POST</td><td>403</td><td>403</td><td><details><summary>Ответ</summary><pre>{
+  &quot;error&quot;: &quot;Недопустимый источник запроса.&quot;,
+  &quot;code&quot;: &quot;INVALID_ORIGIN&quot;,
+  &quot;requestId&quot;: &quot;06b34895-27b3-45b1-aa75-5e7195453fed&quot;
+}</pre></details></td></tr><tr><td>26</td><td>server source hidden</td><td>404</td><td>404</td><td><details><summary>Ответ</summary><pre>&quot;&lt;!DOCTYPE html&gt;\n&lt;html lang=\&quot;en\&quot;&gt;\n&lt;head&gt;\n&lt;meta charset=\&quot;utf-8\&quot;&gt;\n&lt;title&gt;Error&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n&lt;pre&gt;Cannot GET /infrastructure/sql-client.js&lt;/pre&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n&quot;</pre></details></td></tr></tbody></table>
+<h2>4. SQL: CRUD, транзакции и сохранение переписки</h2><p>Результат транзакционного теста: <b>PASS</b>. После INSERT прочитано created; после UPDATE — updated. Внутри транзакции значение изменено и затем намеренно вставлен NULL в NOT NULL. SQL Server вернул ошибку 515; транзакция откачена: True. Значение после отката — <b>updated</b>, строк — 1; после DELETE осталось 0.</p><pre>{
+  &quot;ok&quot;: true,
+  &quot;database&quot;: &quot;SQL Server / RelaxCapsConnectedDB&quot;,
+  &quot;isolation&quot;: &quot;connection-local temporary table&quot;,
+  &quot;updated&quot;: &quot;updated&quot;,
+  &quot;rowsAfterRollback&quot;: 1,
+  &quot;rolledBack&quot;: true,
+  &quot;errorNumber&quot;: 515,
+  &quot;afterRollback&quot;: &quot;updated&quot;,
+  &quot;created&quot;: &quot;created&quot;,
+  &quot;rowsAfterDelete&quot;: 0
+}</pre><p>Прикладной SQL smoke проверил создание/чтение брони, цену, оплату, повтор платежа, квитанцию, отмену/возврат и HTTP login/session/list/logout. Отдельный тест поддержки: <b>PASS</b>.</p><ul><li>SQL schema initialization</li><li>thread and message transaction</li><li>fresh repository persistence</li><li>SQL injection text remains data</li><li>administrator reply</li><li>inbox last sender</li><li>close status</li><li>read marker</li><li>owned fixture cleanup</li></ul><p>Данные сохраняются при создании нового экземпляра SQL-репозитория; чат использует нормализованные таблицы и внешние ключи. Тексты сообщений передаются параметрами.</p>
+<h2>5. Нагрузочное тестирование</h2><p>Locust: сценарии 5 / 60 с, 20 / 120 с, 50 / 180 с, 100 / 180 с, с паузами виртуального пользователя 0,25–0,75 с. Запросы: quote, availability, чтение броней и диалога авторизованным тестовым пользователем, HTML 3D-страницы. CPU и RSS измерял psutil для процесса Node; 100% CPU означает одно логическое ядро, не весь компьютер.</p><table><thead><tr><th>VU</th><th>Сек.</th><th>Запросов</th><th>RPS</th><th>Среднее, мс</th><th>p95</th><th>p99</th><th>Ошибки, %</th><th>CPU сред., %</th><th>RSS пик, МБ</th></tr></thead><tbody><tr><td>5</td><td>60</td><td>551</td><td>9.83</td><td>7.79</td><td>12.0</td><td>35.0</td><td>0.0</td><td>1.85</td><td>73.63</td></tr><tr><td>20</td><td>120</td><td>4546</td><td>38.76</td><td>6.95</td><td>12.0</td><td>25.0</td><td>0.0</td><td>4.08</td><td>69.81</td></tr><tr><td>50</td><td>180</td><td>17508</td><td>98.02</td><td>5.32</td><td>11.0</td><td>17.0</td><td>0.0</td><td>6.68</td><td>75.7</td></tr><tr><td>100</td><td>180</td><td>34134</td><td>190.58</td><td>11.31</td><td>33.0</td><td>94.0</td><td>0.0</td><td>9.92</td><td>79.34</td></tr></tbody></table><img src="load-charts.svg" alt="Графики нагрузки, времени ответа, CPU и RAM"><p>При переходе с 50 к 100 пользователям p95 вырос с 11.0 до 33.0 мс; RPS — с 98.0 до 190.6. Ошибок во всех четырёх сценариях: 0. По измеренному одноядерному CPU и RSS признаков исчерпания ресурсов в этом сценарии нет.</p><p class="notice">Границы результата: это производительность HTTP и бизнес-логики с памятью, а не SQL-сервера или рендеринга 3D. Текущий SQL-адаптер запускает PowerShell для каждого запроса. Для масштабирования следует заменить его на постоянный драйвер с пулом соединений и затем повторить SQL-нагрузку. Результат также не является тестом длительного истощения ресурсов.</p>
+<h2>6. Безопасность</h2><table><thead><tr><th>Сценарий</th><th>Результат</th><th>Основание</th></tr></thead><tbody><tr><td>Пустой / слабый пароль</td><td>400, создание аккаунта отклонено</td><td>pytest weak_password</td></tr><tr><td>Несуществующий логин</td><td>401, вход отклонён</td><td>pytest wrong_login</td></tr><tr><td>Запрос без авторизации</td><td>401 для защищённых ресурсов</td><td>Node IT-17; pytest unauthenticated</td></tr><tr><td>Обычный пользователь выполняет действие администратора</td><td>403</td><td>Node support; pytest user_cannot_admin</td></tr><tr><td>Некорректный формат JSON</td><td>400 / INVALID_JSON</td><td>Node IT-18; pytest malformed_json</td></tr><tr><td>Запрос с чужого Origin</td><td>403, данные не изменены</td><td>Node IT-20; support; pytest csrf</td></tr><tr><td>Чужой диалог / поддельный токен</td><td>404, сведения не раскрыты</td><td>Node support access isolation</td></tr><tr><td>HTML в сообщении</td><td>Хранится как текст; DOM использует textContent</td><td>Node stored HTML + браузерная проверка</td></tr><tr><td>Спам сообщениями</td><td>21-я отправка за минуту → 429</td><td>Node support rate limit</td></tr><tr><td>Временный код администратора</td><td>Подтверждение личности, пароль администратора, 30 минут, однократно</td><td>3 новых Node recovery tests</td></tr><tr><td>Секреты и тексты чата в журнале</td><td>Отсутствуют в списке разрешённых полей</td><td>Node logging / support tests</td></tr><tr><td>Текст с SQL-командами</td><td>Сохраняется параметром, не выполняется</td><td>Реальный SQL support test</td></tr></tbody></table><p>npm audit для производственных зависимостей: 0 уязвимостей. Bandit для SMTP-моста, Python-сценария нагрузки и Locust: средних/высоких результатов — 0. Это анализ указанного Python-кода; проверка JavaScript здесь основана на интеграционных сценариях, аудитах зависимостей и просмотре критических мест, а не полном статическом анализе.</p>
+<h2>7. Автотесты и GitHub Actions</h2><p>Node: 90 тестов; pytest: 18; ошибок: 0. Исходные JUnit-файлы и JSON/CSV приложены. Репозиторий: <a href="https://github.com/ttulya/relaxcaps-lab8">ttulya/relaxcaps-lab8</a>, закрытый. Workflow проверяет синтаксис, Node, pytest, npm audit, Bandit и короткий нагрузочный smoke, сохраняет артефакты. SQL-проверки требуют локального Windows/SQL Express и выполнялись отдельно.</p><p>Фактический CI: <b>success</b> — <a href="https://github.com/ttulya/relaxcaps-lab8/actions/runs/47136771106">открыть запуск</a>.</p><ul><li>tests: success</li></ul><p>Секреты SMTP, база пользователей, сессии и локальные журналы в репозиторий не включены. Автоматического развёртывания публичного сервера нет; CI служит контролем качества проекта.</p>
+<h2>8. Проверка интерфейса и исправления</h2><p>В браузере проверены гостевое обращение без входа, готовая тема документов, вход администратора, выбор обращения, ответ готовой фразой, появление ответа у гостя после обновления, отдельная форма кода администратора, қазақша, ширина 390 px без горизонтального переполнения. Проверены загрузка PBR-текстур и HDR-света в 3D, переход внутрь; ошибок консоли при финальной проверке 3D нет.</p><p>Устранён случай, когда фоновое обновление чата могло заменить форму нового вопроса старым закрытым диалогом. Выдача кода усилена обязательным подтверждением личности; резервный и временный коды различаются по источнику. Пароль администратора очищается из формы после запроса, сообщения выводятся через textContent.</p><p>Скриншот тестового чата (данные синтетические):</p><img src="support-chat.jpg" alt="Проверенный диалог гостя и администратора">
+<h2>9. Вывод и воспроизведение</h2><p>В пределах проверенных сценариев взаимодействие компонентов, контроль ролей, восстановление, чат и транзакции соответствуют ожиданиям. Нагрузочный сценарий до 100 пользователей прошёл без ошибок. Для оценки эксплуатации остаются отдельные длительные тесты и нагрузка с постоянным SQL-драйвером.</p><pre>npm ci
+npm run check
+npm test
+python -m pip install -r requirements-lab8.txt
+python -m pytest tests/python -v --junitxml=test-results/pytest.xml
+python scripts/lab8-load.py --output test-results/load
+npm run test:sql
+npm run test:sql:lab8
+npm run test:support:sql</pre><p>Источники методики и материалов: <a href="https://docs.locust.io/en/stable/running-without-web-ui.html">Locust headless</a>, <a href="https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs">GitHub Actions для Node</a>, <a href="https://polyhaven.com/license">лицензия CC0 текстур Poly Haven</a>. Контрольные суммы PBR-файлов сохранены в проекте.</p></main></body></html>

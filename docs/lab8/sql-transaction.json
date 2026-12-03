@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "database": "SQL Server / RelaxCapsConnectedDB",
+  "isolation": "connection-local temporary table",
+  "updated": "updated",
+  "rowsAfterRollback": 1,
+  "rolledBack": true,
+  "errorNumber": 515,
+  "afterRollback": "updated",
+  "created": "created",
+  "rowsAfterDelete": 0
+}

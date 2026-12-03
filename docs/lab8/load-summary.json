@@ -1,0 +1,70 @@
+{
+  "mode": "full",
+  "storage": "memory",
+  "profiles": [
+    {
+      "users": 5,
+      "duration_s": 60,
+      "requests": 551,
+      "failures": 0,
+      "error_percent": 0.0,
+      "rps": 9.829687038282039,
+      "average_ms": 7.786718148493272,
+      "p50_ms": 7.0,
+      "p95_ms": 12.0,
+      "p99_ms": 35.0,
+      "cpu_average_percent_one_core": 1.85,
+      "cpu_peak_percent_one_core": 7.8,
+      "rss_peak_mb": 73.63,
+      "exit_code": 0
+    },
+    {
+      "users": 20,
+      "duration_s": 120,
+      "requests": 4546,
+      "failures": 0,
+      "error_percent": 0.0,
+      "rps": 38.75614693176267,
+      "average_ms": 6.946693796729803,
+      "p50_ms": 6.0,
+      "p95_ms": 12.0,
+      "p99_ms": 25.0,
+      "cpu_average_percent_one_core": 4.08,
+      "cpu_peak_percent_one_core": 17.2,
+      "rss_peak_mb": 69.81,
+      "exit_code": 0
+    },
+    {
+      "users": 50,
+      "duration_s": 180,
+      "requests": 17508,
+      "failures": 0,
+      "error_percent": 0.0,
+      "rps": 98.02083461937455,
+      "average_ms": 5.322676542109053,
+      "p50_ms": 4.0,
+      "p95_ms": 11.0,
+      "p99_ms": 17.0,
+      "cpu_average_percent_one_core": 6.68,
+      "cpu_peak_percent_one_core": 21.9,
+      "rss_peak_mb": 75.7,
+      "exit_code": 0
+    },
+    {
+      "users": 100,
+      "duration_s": 180,
+      "requests": 34134,
+      "failures": 0,
+      "error_percent": 0.0,
+      "rps": 190.5793280953511,
+      "average_ms": 11.312993250131749,
+      "p50_ms": 7.0,
+      "p95_ms": 33.0,
+      "p99_ms": 94.0,
+      "cpu_average_percent_one_core": 9.92,
+      "cpu_peak_percent_one_core": 21.9,
+      "rss_peak_mb": 79.34,
+      "exit_code": 0
+    }
+  ]
+}

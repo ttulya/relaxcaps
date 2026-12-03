@@ -1,0 +1,1 @@
+SQL smoke OK: initialize, create, read, pay, replay, receipt, cancel, refund, HTTP login/session/list/logout.

@@ -1,0 +1,354 @@
+[
+  {
+    "case": "login valid user",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "user": {
+        "id": 2,
+        "firstName": "Демо",
+        "lastName": "Гость",
+        "phone": "77000000002",
+        "login": "demo_guest",
+        "email": null,
+        "isAdmin": false
+      }
+    }
+  },
+  {
+    "case": "login administrator",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "user": {
+        "id": 1,
+        "firstName": "Демо",
+        "lastName": "Администратор",
+        "phone": "77000000001",
+        "login": "admin",
+        "email": null,
+        "isAdmin": true
+      }
+    }
+  },
+  {
+    "case": "GET bookings",
+    "expected": 200,
+    "actual": 200,
+    "body": []
+  },
+  {
+    "case": "POST booking",
+    "expected": 201,
+    "actual": 201,
+    "body": {
+      "id": "0a21cf6a3eea4e52903ab67418ace7cc",
+      "userId": 2,
+      "name": "Тест Лабораторная",
+      "phone": "77000009999",
+      "date": "2035-05-20",
+      "time": "10:00",
+      "duration": 2,
+      "status": "new",
+      "capsuleId": "C1",
+      "amount": 4800,
+      "usdCents": 1000,
+      "rate": 480,
+      "currency": "KZT",
+      "paymentStatus": "unpaid",
+      "createdAt": "2026-12-03T15:01:56.259Z"
+    }
+  },
+  {
+    "case": "PATCH booking",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "id": "0a21cf6a3eea4e52903ab67418ace7cc",
+      "userId": 2,
+      "name": "Тест Лабораторная",
+      "phone": "77000009999",
+      "date": "2035-05-20",
+      "time": "10:00",
+      "duration": 3,
+      "status": "new",
+      "capsuleId": "C1",
+      "amount": 6240,
+      "usdCents": 1300,
+      "rate": 480,
+      "currency": "KZT",
+      "paymentStatus": "unpaid",
+      "createdAt": "2026-12-03T15:01:56.259Z"
+    }
+  },
+  {
+    "case": "DELETE booking",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  {
+    "case": "GET removed booking",
+    "expected": 404,
+    "actual": 404,
+    "body": {
+      "error": "Бронирование не найдено.",
+      "code": "BOOKING_NOT_FOUND",
+      "requestId": "3902ee9b-175f-4668-ac00-f9d80ca2990e"
+    }
+  },
+  {
+    "case": "valid duration 1",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "duration": 1,
+      "usdCents": 600,
+      "packages": [
+        "basic"
+      ],
+      "amount": 2880,
+      "currency": "KZT",
+      "rate": 480,
+      "rateType": "fixed",
+      "demo": true
+    }
+  },
+  {
+    "case": "valid duration 24",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "duration": 24,
+      "usdCents": 7200,
+      "packages": [
+        "night",
+        "night",
+        "night"
+      ],
+      "amount": 34560,
+      "currency": "KZT",
+      "rate": 480,
+      "rateType": "fixed",
+      "demo": true
+    }
+  },
+  {
+    "case": "invalid duration 0",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Продолжительность — целое число от 1 до 24 часов.",
+      "code": "INVALID_DURATION",
+      "requestId": "c4fcbe44-86f6-44ff-8d25-b9659a508860"
+    }
+  },
+  {
+    "case": "invalid duration 25",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Продолжительность — целое число от 1 до 24 часов.",
+      "code": "INVALID_DURATION",
+      "requestId": "ab18e86e-7c84-42f7-8ec2-5fd8941ad4c7"
+    }
+  },
+  {
+    "case": "invalid duration 1.5",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Продолжительность — целое число от 1 до 24 часов.",
+      "code": "INVALID_DURATION",
+      "requestId": "9400e3a8-3524-41ad-b09c-12b2ad09d019"
+    }
+  },
+  {
+    "case": "empty JSON",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Введите имя: 2–200 символов, буквы, пробел, дефис или апостроф. Телефон должен содержать от 10 до 15 цифр. Выберите существующую дату. Укажите время от 00:00 до 23:59. Продолжительность — целое число от 1 до 24 часов.",
+      "code": "VALIDATION",
+      "fields": {
+        "name": "Введите имя: 2–200 символов, буквы, пробел, дефис или апостроф.",
+        "phone": "Телефон должен содержать от 10 до 15 цифр.",
+        "date": "Выберите существующую дату.",
+        "time": "Укажите время от 00:00 до 23:59.",
+        "duration": "Продолжительность — целое число от 1 до 24 часов."
+      },
+      "requestId": "abeae8de-92a2-4f06-a735-093984aea164"
+    }
+  },
+  {
+    "case": "malformed JSON",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Некорректный JSON в запросе.",
+      "code": "INVALID_JSON",
+      "requestId": "a8f677af-5c1c-4df8-9fc9-a5854c86e6c8"
+    }
+  },
+  {
+    "case": "unknown record",
+    "expected": 404,
+    "actual": 404,
+    "body": {
+      "error": "Бронирование не найдено.",
+      "code": "BOOKING_NOT_FOUND",
+      "requestId": "4fbc4ac1-3c48-43b7-a576-ff8252972c78"
+    }
+  },
+  {
+    "case": "anonymous protected resource",
+    "expected": 401,
+    "actual": 401,
+    "body": {
+      "error": "Сначала войдите в аккаунт.",
+      "code": "AUTH_REQUIRED",
+      "requestId": "fcda1f8c-afa0-44cd-af55-924c81e46d51"
+    }
+  },
+  {
+    "case": "role isolation",
+    "expected": 403,
+    "actual": 403,
+    "body": {
+      "error": "Доступ только для администратора.",
+      "code": "ADMIN_REQUIRED",
+      "requestId": "f70fe934-eefe-45ca-979a-29b666bebb23"
+    }
+  },
+  {
+    "case": "weak password",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Пароль: 8–128 символов, минимум одна буква и одна цифра.",
+      "code": "ACCOUNT_VALIDATION",
+      "requestId": "8a07945d-c63e-4241-afd6-9c6124421036"
+    }
+  },
+  {
+    "case": "weak password",
+    "expected": 400,
+    "actual": 400,
+    "body": {
+      "error": "Пароль: 8–128 символов, минимум одна буква и одна цифра.",
+      "code": "ACCOUNT_VALIDATION",
+      "requestId": "8580214d-9e00-4cee-9dc8-90cdeb663282"
+    }
+  },
+  {
+    "case": "wrong login",
+    "expected": 401,
+    "actual": 401,
+    "body": {
+      "error": "Неверный логин или пароль.",
+      "code": "INVALID_CREDENTIALS",
+      "requestId": "cdd559f6-a895-465c-85cb-20edfd39bee8"
+    }
+  },
+  {
+    "case": "guest support create",
+    "expected": 201,
+    "actual": 201,
+    "body": {
+      "thread": {
+        "id": "3af33712-efdf-4209-95e7-45a3cef3e4a1",
+        "userId": null,
+        "name": "Лабораторный гость",
+        "login": "",
+        "contact": "",
+        "subject": "Документы",
+        "status": "open",
+        "createdAt": "2026-12-03T15:01:56.909Z",
+        "updatedAt": "2026-12-03T15:01:56.909Z",
+        "adminReadAt": null,
+        "guestReadAt": null
+      },
+      "messages": [
+        {
+          "id": 1,
+          "senderRole": "guest",
+          "body": "Помогите оформить справку",
+          "createdAt": "2026-12-03T15:01:56.909Z"
+        }
+      ]
+    }
+  },
+  {
+    "case": "admin replies to guest",
+    "expected": 201,
+    "actual": 201,
+    "body": {
+      "id": 2,
+      "senderRole": "admin",
+      "body": "Напишите номер бронирования",
+      "createdAt": "2026-12-03T15:01:56.936Z"
+    }
+  },
+  {
+    "case": "guest receives reply",
+    "expected": 200,
+    "actual": 200,
+    "body": {
+      "thread": {
+        "id": "3af33712-efdf-4209-95e7-45a3cef3e4a1",
+        "userId": null,
+        "name": "Лабораторный гость",
+        "login": "",
+        "contact": "",
+        "subject": "Документы",
+        "status": "open",
+        "createdAt": "2026-12-03T15:01:56.909Z",
+        "updatedAt": "2026-12-03T15:01:56.936Z",
+        "adminReadAt": null,
+        "guestReadAt": null
+      },
+      "messages": [
+        {
+          "id": 1,
+          "senderRole": "guest",
+          "body": "Помогите оформить справку",
+          "createdAt": "2026-12-03T15:01:56.909Z"
+        },
+        {
+          "id": 2,
+          "senderRole": "admin",
+          "body": "Напишите номер бронирования",
+          "createdAt": "2026-12-03T15:01:56.936Z"
+        }
+      ]
+    }
+  },
+  {
+    "case": "other visitor cannot read",
+    "expected": 404,
+    "actual": 404,
+    "body": {
+      "error": "Обращение не найдено.",
+      "code": "SUPPORT_NOT_FOUND",
+      "requestId": "124243fc-224c-4ff4-9cdc-07d9c7ccd436"
+    }
+  },
+  {
+    "case": "cross-origin POST",
+    "expected": 403,
+    "actual": 403,
+    "body": {
+      "error": "Недопустимый источник запроса.",
+      "code": "INVALID_ORIGIN",
+      "requestId": "06b34895-27b3-45b1-aa75-5e7195453fed"
+    }
+  },
+  {
+    "case": "server source hidden",
+    "expected": 404,
+    "actual": 404,
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /infrastructure/sql-client.js</pre>\n</body>\n</html>\n"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "checks": [
+    "SQL schema initialization",
+    "thread and message transaction",
+    "fresh repository persistence",
+    "SQL injection text remains data",
+    "administrator reply",
+    "inbox last sender",
+    "close status",
+    "read marker",
+    "owned fixture cleanup"
+  ],
+  "storage": "sql"
+}
